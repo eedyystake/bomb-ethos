@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gem & Bomb Game</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    text-align: center;
+    background: #111;
+    color: #fff;
+    margin: 0;
+    padding: 0;
+  }
+  h1 {
+    margin: 10px 0;
+  }
+  #game {
+    display: grid;
+    grid-template-columns: repeat(5, 80px);
+    grid-gap: 5px;
+    justify-content: center;
+    margin-top: 20px;
+  }
+  .cell {
+    width: 80px;
+    height: 80px;
+    background: #222;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border-radius: 8px;
+  }
+  .cell img {
+    width: 70%;
+    height: auto;
+    pointer-events: none;
+  }
+  #controls {
+    margin-top: 20px;
+  }
+  button {
+    background: #28a745;
+    border: none;
+    color: #fff;
+    padding: 10px 15px;
+    margin: 5px;
+    border-radius: 5px;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  button:hover {
+    background: #218838;
+  }
+  #code {
+    font-size: 20px;
+    font-weight: bold;
+    margin-top: 15px;
+    color: #ffd700;
+  }
+  #history {
+    margin-top: 20px;
+    max-width: 400px;
+    margin-left: auto;
+    margin-right: auto;
+    text-align: left;
+  }
+</style>
+</head>
+<body>
+
+<h1>Gem & Bomb Game</h1>
+<div id="game"></div>
+
+<div id="controls">
+  <button onclick="restartGame()">Restart</button>
+  <button onclick="cashout()">Cashout (Force Win)</button>
+</div>
+
+<div id="code"></div>
+
+<div id="history">
+  <h3>History:</h3>
+  <ul id="historyList"></ul>
+</div>
+
+<script>
+  const rows = 5;
+  const cols = 5;
+  let board = [];
+  let gameOver = false;
+
+  function generateBoard() {
+    board = [];
+    let bombPos = Math.floor(Math.random() * rows * cols);
+    for (let i = 0; i < rows * cols; i++) {
+      if (i === bombPos) {
+        board.push("B");
+      } else {
+        board.push("G");
+      }
+    }
+  }
+
+  function renderBoard() {
+    const gameEl = document.getElementById("game");
+    gameEl.innerHTML = "";
+    board.forEach((cell, index) => {
+      const cellEl = document.createElement("div");
+      cellEl.className = "cell";
+      cellEl.addEventListener("click", () => handleClick(index, cellEl));
+      gameEl.appendChild(cellEl);
+    });
+  }
+
+  function handleClick(index, cellEl) {
+    if (gameOver || cellEl.innerHTML) return;
+
+    if (board[index] === "B") {
+      cellEl.innerHTML = '<img src="bomb.png" alt="bomb">';
+      gameOver = true;
+      alert("BOOM! You lost!");
+    } else {
+      cellEl.innerHTML = '<img src="gem.png" alt="gem">';
+      checkWin();
+    }
+  }
+
+  function checkWin() {
+    const openedCells = document.querySelectorAll(".cell img").length;
+    if (openedCells === rows * cols - 1) {
+      const code = generateCode();
+      document.getElementById("code").textContent = "You Win! Code: " + code;
+      addToHistory(code);
+      gameOver = true;
+    }
+  }
+
+  function generateCode() {
+    const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    let code = "";
+    for (let i = 0; i < 8; i++) {
+      code += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return code;
+  }
+
+  function addToHistory(code) {
+    const li = document.createElement("li");
+    li.textContent = code;
+    document.getElementById("historyList").appendChild(li);
+  }
+
+  function restartGame() {
+    document.getElementById("code").textContent = "";
+    gameOver = false;
+    generateBoard();
+    renderBoard();
+  }
+
+  function cashout() {
+    if (!gameOver) {
+      const code = generateCode();
+      document.getElementById("code").textContent = "Force Win! Code: " + code;
+      addToHistory(code);
+      gameOver = true;
+    }
+  }
+
+  generateBoard();
+  renderBoard();
+</script>
+
+</body>
+</html>
